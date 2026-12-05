@@ -1,0 +1,95 @@
+.settings {
+  gap: 12px;
+  max-width: 640px;
+}
+
+.settings-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.settings-block {
+  padding: 18px;
+}
+
+.settings-block header h2,
+.settings-note h2 {
+  font-size: 16px;
+}
+
+.settings-block header p,
+.settings-note p {
+  margin-top: 5px;
+  font-size: 12px;
+  color: var(--ink-soft);
+  line-height: 1.6;
+}
+
+.option-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.option-list button {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 11px 10px;
+  background: #fffdf7;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 700;
+  transition: border-color 0.12s ease, background 0.12s ease, color 0.12s ease;
+}
+
+.option-list button.active {
+  border-color: var(--gold-2);
+  background: #fff4cf;
+  color: var(--gold-ink);
+  box-shadow: 0 3px 10px rgba(224, 169, 43, 0.18);
+}
+
+.settings-custom {
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+
+.settings-note {
+  padding: 18px;
+}
+
+.settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.settings-actions .btn {
+  flex: 1;
+  min-width: 140px;
+  padding: 11px 14px;
+  font-size: 14px;
+}
+
+.btn-ghost.danger {
+  color: #b94834;
+  border-color: rgba(185, 72, 52, 0.3);
+}
+
+.settings-version {
+  margin-top: auto;
+  padding-top: 10px;
+  text-align: center;
+  font-size: 11px;
+  color: rgba(123, 96, 45, 0.55);
+}
+
+@media (max-width: 360px) {
+  .option-list {
+    grid-template-columns: 1fr;
+  }
+}

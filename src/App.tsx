@@ -1,9 +1,19 @@
 import { useCallback, useEffect, useState } from 'react';
 import { parseHash, toHash, type Route, type Screen } from './app/router';
+import { GameScreen } from './app/screens/GameScreen';
 import { HomeScreen } from './app/screens/HomeScreen';
+import { RecordsScreen } from './app/screens/RecordsScreen';
+import { ResultScreen } from './app/screens/ResultScreen';
+import { SettingsScreen } from './app/screens/SettingsScreen';
 import type { Size } from './core/types';
 import { getBrowserStorage } from './storage/browser';
-import { loadSessions, type GameMode, type SessionRecord } from './storage/records';
+import {
+  addSession,
+  clearSessions,
+  loadSessions,
+  type GameMode,
+  type SessionRecord,
+} from './storage/records';
 import { loadSettings, saveSettings, type Settings } from './storage/settings';
 
 function Placeholder({ title, onBack }: { title: string; onBack: () => void }) {
@@ -27,7 +37,8 @@ export default function App() {
   const [storage] = useState(getBrowserStorage);
   const [route, setRoute] = useState<Route>(() => parseHash(window.location.hash));
   const [settings, setSettings] = useState<Settings>(() => loadSettings(storage));
-  const [sessions] = useState<SessionRecord[]>(() => loadSessions(storage));
+  const [sessions, setSessions] = useState<SessionRecord[]>(() => loadSessions(storage));
+  const [lastSession, setLastSession] = useState<SessionRecord | null>(null);
 
   useEffect(() => {
     const onHashChange = () => setRoute(parseHash(window.location.hash));
@@ -44,30 +55,90 @@ export default function App() {
     [],
   );
 
+  const goHome = useCallback(() => navigate('home'), [navigate]);
+
   const updateSettings = (patch: Partial<Settings>) => {
     const next = { ...settings, ...patch };
     setSettings(next);
     saveSettings(storage, next);
   };
 
+  const saveSession = useCallback(
+    (session: SessionRecord) => {
+      addSession(storage, session);
+      setSessions(loadSessions(storage));
+    },
+    [storage],
+  );
+
+  const finishSession = useCallback(
+    (session: SessionRecord) => {
+      saveSession(session);
+      setLastSession(session);
+      navigate('result');
+    },
+    [navigate, saveSession],
+  );
+
+  const clearRecords = useCallback(() => {
+    clearSessions(storage);
+    setSessions([]);
+    setLastSession(null);
+  }, [storage]);
+
   const start = (mode: GameMode) => navigate('play', { mode, size: settings.size });
+  const startWithSize = (size: Size) => {
+    updateSettings({ size });
+    navigate('play', { mode: 'challenge', size });
+  };
+  const resultSession = lastSession ?? sessions[0] ?? null;
 
   switch (route.screen) {
     case 'play':
       return (
-        <Placeholder
-          title={`${route.mode === 'challenge' ? '闯关' : '自由练习'} · ${route.size} × ${route.size}`}
-          onBack={() => navigate('home')}
+        <GameScreen
+          mode={route.mode}
+          size={route.size}
+          settings={settings}
+          onFinish={finishSession}
+          onSave={saveSession}
+          onExit={goHome}
         />
       );
     case 'result':
-      return <Placeholder title="本局结果" onBack={() => navigate('home')} />;
+      return resultSession === null ? (
+        <Placeholder title="本局结果" onBack={goHome} />
+      ) : (
+        <ResultScreen
+          session={resultSession}
+          onReplay={() =>
+            navigate('play', { mode: resultSession.mode, size: resultSession.size })
+          }
+          onHome={goHome}
+          onTutorial={() => navigate('tutorial')}
+          onOpenRecords={() => navigate('records')}
+        />
+      );
     case 'records':
-      return <Placeholder title="我的记录" onBack={() => navigate('home')} />;
+      return (
+        <RecordsScreen
+          sessions={sessions}
+          onBack={goHome}
+          onStart={startWithSize}
+          onClear={clearRecords}
+        />
+      );
     case 'tutorial':
-      return <Placeholder title="新手上路" onBack={() => navigate('home')} />;
+      return <Placeholder title="新手上路" onBack={goHome} />;
     case 'settings':
-      return <Placeholder title="设置" onBack={() => navigate('home')} />;
+      return (
+        <SettingsScreen
+          settings={settings}
+          onChange={updateSettings}
+          onBack={goHome}
+          onClearRecords={clearRecords}
+        />
+      );
     default:
       return (
         <HomeScreen

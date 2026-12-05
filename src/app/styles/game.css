@@ -1,0 +1,240 @@
+.game {
+  gap: 10px;
+  max-width: 620px;
+}
+
+.game .board {
+  width: min(100%, 520px, 64vh);
+}
+
+.game-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 2px;
+}
+
+.game-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  line-height: 1.1;
+}
+
+.game-title span {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.game-title small {
+  font-size: 11px;
+  color: var(--ink-soft);
+  letter-spacing: 0.08em;
+}
+
+.quiz-dots {
+  display: flex;
+  justify-content: center;
+  gap: 7px;
+}
+
+.dot {
+  width: 18px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(190, 150, 60, 0.25);
+  transition: background 0.15s ease, width 0.15s ease;
+}
+
+.dot.current {
+  width: 26px;
+  background: var(--gold-2);
+}
+
+.dot.done {
+  background: #63b06a;
+}
+
+.dot.missed {
+  background: #e0715b;
+}
+
+.hud-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.hud-stat {
+  padding: 9px 8px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  text-align: center;
+}
+
+.hud-stat span {
+  display: block;
+  font-size: 11px;
+  color: var(--ink-soft);
+  letter-spacing: 0.06em;
+}
+
+.hud-stat strong {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--font-num);
+  font-size: 22px;
+  letter-spacing: 0.03em;
+}
+
+.hud-stat.is-warning strong {
+  color: #d9533f;
+  animation: warn 0.9s ease-in-out infinite;
+}
+
+@keyframes warn {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.timebar {
+  height: 6px;
+  margin: 0 4px;
+  border-radius: 999px;
+  background: rgba(190, 150, 60, 0.22);
+  overflow: hidden;
+}
+
+.timebar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #f7cf4e, #eda92a);
+  transition: width 0.18s linear;
+}
+
+.timebar.warning i {
+  background: linear-gradient(90deg, #f08a5d, #d9533f);
+}
+
+.board-stage {
+  position: relative;
+}
+
+.stage-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  border-radius: clamp(18px, 4vw, 28px);
+  background: rgba(255, 247, 226, 0.66);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  animation: fade-in 0.16s ease;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.overlay-card {
+  width: min(100%, 330px);
+  padding: 24px 22px 22px;
+  border-radius: 24px;
+  background: #fffdf6;
+  box-shadow:
+    0 2px 0 #fff inset,
+    0 22px 40px rgba(120, 82, 10, 0.22);
+  text-align: center;
+}
+
+.overlay-card h2 {
+  margin-top: 6px;
+  font-size: 22px;
+}
+
+.overlay-card p {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.overlay-card.prep {
+  padding: 26px 20px;
+}
+
+.prep-count {
+  display: block;
+  margin: 4px 0;
+  font-family: var(--font-num);
+  font-size: 68px;
+  line-height: 1;
+  color: var(--gold-ink);
+  animation: pop 0.4s ease;
+}
+
+@keyframes pop {
+  from {
+    scale: 0.7;
+    opacity: 0.4;
+  }
+}
+
+.result-emoji {
+  display: block;
+  font-size: 42px;
+  line-height: 1.2;
+}
+
+.result-score {
+  margin: 10px 0 16px;
+  font-family: var(--font-num);
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--gold-ink);
+}
+
+.overlay-card.good .result-score {
+  color: #3f9a52;
+}
+
+.overlay-card.bad .result-score {
+  color: #cf5a45;
+}
+
+.overlay-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.overlay-actions .btn {
+  flex: 1;
+}
+
+.btn-wide {
+  width: 100%;
+}
+
+.game-tip {
+  padding: 2px 8px 0;
+  text-align: center;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+@media (max-height: 720px) {
+  .game .board {
+    width: min(100%, 520px, 58vh);
+  }
+
+  .hud-stat strong {
+    font-size: 19px;
+  }
+}
