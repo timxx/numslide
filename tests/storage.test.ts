@@ -113,8 +113,22 @@ describe('settings', () => {
 
   it('round-trips saved settings', () => {
     const storage = new MemoryStorage();
-    saveSettings(storage, { size: 4, limit3: 60, limit4: 240, sound: false });
-    expect(loadSettings(storage)).toEqual({ size: 4, limit3: 60, limit4: 240, sound: false });
+    saveSettings(storage, {
+      size: 4,
+      limit3: 60,
+      limit4: 240,
+      sound: false,
+      voice: false,
+      pinyin: true,
+    });
+    expect(loadSettings(storage)).toEqual({
+      size: 4,
+      limit3: 60,
+      limit4: 240,
+      sound: false,
+      voice: false,
+      pinyin: true,
+    });
   });
 
   it('ignores invalid stored values', () => {

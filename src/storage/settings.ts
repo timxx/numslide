@@ -9,6 +9,10 @@ export interface Settings {
   /** Countdown for 4x4 questions, in seconds. */
   limit4: number;
   sound: boolean;
+  /** Read text aloud. */
+  voice: boolean;
+  /** Show pinyin above Chinese characters. */
+  pinyin: boolean;
 }
 
 export const SETTINGS_KEY = 'numslide:settings:v1';
@@ -18,6 +22,8 @@ export const DEFAULT_SETTINGS: Settings = {
   limit3: 90,
   limit4: 300,
   sound: true,
+  voice: true,
+  pinyin: true,
 };
 
 function intInRange(value: unknown, min: number, max: number, fallback: number): number {
@@ -40,6 +46,8 @@ export function loadSettings(storage: KeyValueStorage): Settings {
       limit3: intInRange(value.limit3, 30, 600, DEFAULT_SETTINGS.limit3),
       limit4: intInRange(value.limit4, 60, 900, DEFAULT_SETTINGS.limit4),
       sound: typeof value.sound === 'boolean' ? value.sound : DEFAULT_SETTINGS.sound,
+      voice: typeof value.voice === 'boolean' ? value.voice : DEFAULT_SETTINGS.voice,
+      pinyin: typeof value.pinyin === 'boolean' ? value.pinyin : DEFAULT_SETTINGS.pinyin,
     };
   } catch {
     return { ...DEFAULT_SETTINGS };

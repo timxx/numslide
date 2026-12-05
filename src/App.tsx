@@ -16,6 +16,7 @@ import {
   type SessionRecord,
 } from './storage/records';
 import { loadSettings, saveSettings, type Settings } from './storage/settings';
+import { setVoiceEnabled, stopSpeech } from './app/speech';
 
 function Placeholder({ title, onBack }: { title: string; onBack: () => void }) {
   return (
@@ -42,10 +43,21 @@ export default function App() {
   const [lastSession, setLastSession] = useState<SessionRecord | null>(null);
 
   useEffect(() => {
-    const onHashChange = () => setRoute(parseHash(window.location.hash));
+    const onHashChange = () => {
+      stopSpeech();
+      setRoute(parseHash(window.location.hash));
+    };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
+
+  useEffect(() => {
+    document.documentElement.dataset.pinyin = settings.pinyin ? 'on' : 'off';
+  }, [settings.pinyin]);
+
+  useEffect(() => {
+    setVoiceEnabled(settings.voice);
+  }, [settings.voice]);
 
   const navigate = useCallback(
     (screen: Screen, options: { mode?: GameMode; size?: Size } = {}) => {
