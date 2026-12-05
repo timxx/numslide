@@ -65,6 +65,9 @@
 }
 
 .tile.is-hint {
+  z-index: 1;
+  outline: 3px solid rgba(47, 159, 232, 0.85);
+  outline-offset: 2px;
   animation: hint-pulse 1.1s ease-in-out infinite;
 }
 

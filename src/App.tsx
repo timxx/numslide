@@ -5,6 +5,7 @@ import { HomeScreen } from './app/screens/HomeScreen';
 import { RecordsScreen } from './app/screens/RecordsScreen';
 import { ResultScreen } from './app/screens/ResultScreen';
 import { SettingsScreen } from './app/screens/SettingsScreen';
+import { TutorialScreen } from './app/screens/TutorialScreen';
 import type { Size } from './core/types';
 import { getBrowserStorage } from './storage/browser';
 import {
@@ -129,7 +130,7 @@ export default function App() {
         />
       );
     case 'tutorial':
-      return <Placeholder title="新手上路" onBack={goHome} />;
+      return <TutorialScreen onBack={goHome} onFinish={() => startWithSize(3)} />;
     case 'settings':
       return (
         <SettingsScreen
