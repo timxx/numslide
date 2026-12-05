@@ -11,12 +11,12 @@
   text-align: center;
 }
 
-.tutorial-top strong {
+.tutorial-top > div > strong {
   display: block;
   font-size: 18px;
 }
 
-.tutorial-top span {
+.tutorial-top > div > span {
   display: block;
   margin-top: 2px;
   font-size: 11px;

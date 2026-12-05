@@ -170,6 +170,10 @@
   padding: 26px 20px;
 }
 
+.overlay-card.prep p {
+  margin-top: 16px;
+}
+
 .prep-count {
   display: block;
   margin: 4px 0;

@@ -3,6 +3,8 @@ import { formatDuration } from '../../core/time';
 import type { GameMode, SessionRecord } from '../../storage/records';
 import { bestScore, bestTime } from '../../storage/records';
 import type { Settings } from '../../storage/settings';
+import { RubyText } from '../components/RubyText';
+import { SpeakButton } from '../components/SpeakButton';
 import './../styles/home.css';
 
 interface HomeScreenProps {
@@ -14,6 +16,9 @@ interface HomeScreenProps {
 }
 
 const PREVIEW = [1, 2, 3, 4, 5, 6, 7, 8, 0];
+
+const HOME_INTRO =
+  '数字华容道。把数字排整齐，你能用多少步？先看 6 关小教程，再挑战 5 道题，一步一步变高手。';
 
 export function HomeScreen({
   settings,
@@ -33,13 +38,20 @@ export function HomeScreen({
             华
           </span>
           <div className="brand-text">
-            <h1>数字华容道</h1>
-            <p>滑动方块 · 排好数字</p>
+            <h1>
+              <RubyText text="数字华容道" />
+            </h1>
+            <p>
+              <RubyText text="滑动方块 · 排好数字" />
+            </p>
           </div>
         </div>
-        <button className="icon-btn" type="button" aria-label="设置" onClick={() => onOpen('settings')}>
-          ⚙
-        </button>
+        <div className="home-actions">
+          <SpeakButton text={HOME_INTRO} />
+          <button className="icon-btn" type="button" aria-label="设置" onClick={() => onOpen('settings')}>
+            ⚙
+          </button>
+        </div>
       </header>
 
       <section className="hero card">
@@ -55,19 +67,23 @@ export function HomeScreen({
           </div>
         </div>
         <div className="hero-copy">
-          <span className="eyebrow">每天 5 分钟</span>
+          <span className="eyebrow">
+            <RubyText text="每天 5 分钟" />
+          </span>
           <h2>
-            把数字排整齐，
+            <RubyText text="把数字排整齐，" />
             <br />
-            你能用多少步？
+            <RubyText text="你能用多少步？" />
           </h2>
-          <p>先看 6 关小教程，再挑战 5 道题，一步一步变高手。</p>
+          <p>
+            <RubyText text="先看 6 关小教程，再挑战 5 道题，一步一步变高手。" />
+          </p>
           <div className="hero-actions">
             <button className="btn btn-primary" type="button" onClick={() => onStart('challenge')}>
-              开始闯关
+              <RubyText text="开始闯关" />
             </button>
             <button className="btn btn-ghost" type="button" onClick={() => onStart('practice')}>
-              自由练习
+              <RubyText text="自由练习" />
             </button>
           </div>
         </div>
@@ -75,8 +91,12 @@ export function HomeScreen({
 
       <section className="size-switch card">
         <div>
-          <h3>选择棋盘</h3>
-          <p>3 × 3 入门，4 × 4 进阶</p>
+          <h3>
+            <RubyText text="选择棋盘" />
+          </h3>
+          <p>
+            <RubyText text="3 × 3 入门，4 × 4 进阶" />
+          </p>
         </div>
         <div className="segmented" role="group" aria-label="棋盘大小">
           <button
@@ -100,16 +120,28 @@ export function HomeScreen({
 
       <section className="stat-row">
         <div className="stat">
-          <span>最佳成绩</span>
-          <strong>{best > 0 ? `${best} 分` : '—'}</strong>
+          <span>
+            <RubyText text="最佳成绩" />
+          </span>
+          <strong>
+            <RubyText text={best > 0 ? `${best} 分` : '—'} />
+          </strong>
         </div>
         <div className="stat">
-          <span>最快完成</span>
-          <strong>{fastest === null ? '—' : formatDuration(fastest)}</strong>
+          <span>
+            <RubyText text="最快完成" />
+          </span>
+          <strong>
+            <RubyText text={fastest === null ? '—' : formatDuration(fastest)} />
+          </strong>
         </div>
         <div className="stat">
-          <span>练习次数</span>
-          <strong>{sessions.length}</strong>
+          <span>
+            <RubyText text="练习次数" />
+          </span>
+          <strong>
+            <RubyText text={String(sessions.length)} />
+          </strong>
         </div>
       </section>
 
@@ -118,26 +150,40 @@ export function HomeScreen({
           <span className="menu-icon" aria-hidden="true">
             📖
           </span>
-          <b>新手上路</b>
-          <small>6 关学会</small>
+          <b>
+            <RubyText text="新手上路" />
+          </b>
+          <small>
+            <RubyText text="6 关学会" />
+          </small>
         </button>
         <button className="menu" type="button" onClick={() => onOpen('records')}>
           <span className="menu-icon" aria-hidden="true">
             🏆
           </span>
-          <b>我的记录</b>
-          <small>看看进步</small>
+          <b>
+            <RubyText text="我的记录" />
+          </b>
+          <small>
+            <RubyText text="看看进步" />
+          </small>
         </button>
         <button className="menu" type="button" onClick={() => onOpen('settings')}>
           <span className="menu-icon" aria-hidden="true">
             ⏱
           </span>
-          <b>时间设置</b>
-          <small>调整时限</small>
+          <b>
+            <RubyText text="时间设置" />
+          </b>
+          <small>
+            <RubyText text="调整时限" />
+          </small>
         </button>
       </nav>
 
-      <footer className="home-foot">手机和电脑都能玩 · 打开同一个网址就行</footer>
+      <footer className="home-foot">
+        <RubyText text="手机和电脑都能玩 · 打开同一个网址就行" />
+      </footer>
     </div>
   );
 }

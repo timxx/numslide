@@ -4,6 +4,9 @@ import { nextMove } from '../../core/path';
 import type { Board, Direction } from '../../core/types';
 import { TUTORIAL_LESSONS } from '../../core/tutorial';
 import { GameBoard } from '../components/Board';
+import { RubyText } from '../components/RubyText';
+import { SpeakButton } from '../components/SpeakButton';
+import { speak } from '../speech';
 import './../styles/tutorial.css';
 
 type Phase = 'idle' | 'demo' | 'try' | 'done';
@@ -14,6 +17,11 @@ interface TutorialScreenProps {
 }
 
 const DEMO_DELAY = 620;
+
+/** 朗读用的文字：去掉表情符号，避免读出一串奇怪的音。 */
+function speakable(text: string): string {
+  return text.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').trim();
+}
 
 export function TutorialScreen({ onBack, onFinish }: TutorialScreenProps) {
   const [lessonIndex, setLessonIndex] = useState(0);
@@ -26,6 +34,13 @@ export function TutorialScreen({ onBack, onFinish }: TutorialScreenProps) {
   const [speed, setSpeed] = useState(1);
   const [message, setMessage] = useState(lesson.tips[0]);
   const [completed, setCompleted] = useState<ReadonlySet<string>>(() => new Set());
+
+  const narration = `${lesson.title}。${lesson.subtitle}。${lesson.tips.join('')}`;
+
+  // 换一课时自动读一遍；点右上角的「朗读」可以再听一次。
+  useEffect(() => {
+    speak(narration);
+  }, [narration]);
 
   useEffect(() => {
     setBoard(lesson.board);
@@ -51,6 +66,7 @@ export function TutorialScreen({ onBack, onFinish }: TutorialScreenProps) {
       setPhase('idle');
       setHint(null);
       setMessage('演示结束。点「我来试试」，自己走一遍吧。');
+      speak('演示结束。点「我来试试」，自己走一遍吧。');
       return;
     }
 
@@ -84,6 +100,7 @@ export function TutorialScreen({ onBack, onFinish }: TutorialScreenProps) {
       if (done) {
         setPhase('done');
         setMessage('完成啦！真棒 🎉');
+        speak('完成啦！真棒。');
         markCompleted();
       }
     },
@@ -95,6 +112,11 @@ export function TutorialScreen({ onBack, onFinish }: TutorialScreenProps) {
     if (result !== null) applyMove(result.tileIndex);
   };
 
+  const sayMessage = (text: string) => {
+    setMessage(text);
+    speak(speakable(text));
+  };
+
   const startDemo = () => {
     if (lesson.demoMoves.length === 0) return;
     setBoard(lesson.board);
@@ -102,7 +124,7 @@ export function TutorialScreen({ onBack, onFinish }: TutorialScreenProps) {
     setDemoStep(0);
     setHint(null);
     setPhase('demo');
-    setMessage('看好数字和空格，演示开始…');
+    sayMessage('看好数字和空格，演示开始…');
   };
 
   const startTry = () => {
@@ -110,31 +132,31 @@ export function TutorialScreen({ onBack, onFinish }: TutorialScreenProps) {
     setSteps(0);
     setHint(null);
     setPhase('try');
-    setMessage('轮到你了，慢慢想，不着急。');
+    sayMessage('轮到你了，慢慢想，不着急。');
   };
 
   const requestHint = () => {
     if (phase !== 'try') return;
     if (lesson.kind === 'intro') {
-      setMessage('点任意一个挨着空格的数字都可以。');
+      sayMessage('点任意一个挨着空格的数字都可以。');
       return;
     }
     setMessage('让我想想…');
     window.setTimeout(() => {
       const move = nextMove(board, lesson.goal);
       if (move === null) {
-        setMessage('已经完成啦。');
+        sayMessage('已经完成啦。');
         return;
       }
       setHint(move);
-      setMessage('试试点这个数字。');
+      sayMessage('试试点这个数字。');
     }, 30);
   };
 
   const acknowledge = () => {
     markCompleted();
     setPhase('done');
-    setMessage('记住这个样子，我们就照着它来练习。');
+    sayMessage('记住这个样子，我们就照着它来练习。');
   };
 
   const goNext = () => {
@@ -159,12 +181,14 @@ export function TutorialScreen({ onBack, onFinish }: TutorialScreenProps) {
           ←
         </button>
         <div>
-          <strong>新手上路</strong>
+          <strong>
+            <RubyText text="新手上路" />
+          </strong>
           <span>
-            第 {lessonIndex + 1} / {TUTORIAL_LESSONS.length} 课
+            <RubyText text={`第 ${lessonIndex + 1} / ${TUTORIAL_LESSONS.length} 课`} />
           </span>
         </div>
-        <span style={{ width: 42 }} />
+        <SpeakButton text={narration} />
       </header>
 
       <div className="tutorial-progress" aria-label={`教程进度，共 ${TUTORIAL_LESSONS.length} 课`}>
@@ -183,12 +207,20 @@ export function TutorialScreen({ onBack, onFinish }: TutorialScreenProps) {
 
       <section className="card lesson-card">
         <div className="lesson-copy">
-          <span className="lesson-index">第 {lessonIndex + 1} 课</span>
-          <h1>{lesson.title}</h1>
-          <p className="lesson-sub">{lesson.subtitle}</p>
+          <span className="lesson-index">
+            <RubyText text={`第 ${lessonIndex + 1} 课`} />
+          </span>
+          <h1>
+            <RubyText text={lesson.title} />
+          </h1>
+          <p className="lesson-sub">
+            <RubyText text={lesson.subtitle} />
+          </p>
           <ol className="lesson-tips">
             {lesson.tips.map((tip) => (
-              <li key={tip}>{tip}</li>
+              <li key={tip}>
+                <RubyText text={tip} />
+              </li>
             ))}
           </ol>
         </div>
@@ -205,17 +237,19 @@ export function TutorialScreen({ onBack, onFinish }: TutorialScreenProps) {
 
           <div className={`lesson-status${phase === 'done' ? ' is-success' : ''}`} role="status">
             <span aria-hidden="true">{phase === 'done' ? '🎉' : '💡'}</span>
-            <p>{message}</p>
+            <p>
+              <RubyText text={message} />
+            </p>
           </div>
 
           {phase === 'done' ? (
             <div className="lesson-actions">
               <button className="btn btn-primary" type="button" onClick={goNext}>
-                {isLast ? '去闯关' : '下一课'}
+                <RubyText text={isLast ? '去闯关' : '下一课'} />
               </button>
               {lesson.kind === 'goal' && (
                 <button className="btn btn-ghost" type="button" onClick={startTry}>
-                  再试一次
+                  <RubyText text="再试一次" />
                 </button>
               )}
             </div>
@@ -228,12 +262,12 @@ export function TutorialScreen({ onBack, onFinish }: TutorialScreenProps) {
                   onClick={startDemo}
                   disabled={demoing}
                 >
-                  {demoing ? '演示中…' : '演示给我看'}
+                  <RubyText text={demoing ? '演示中…' : '演示给我看'} />
                 </button>
               )}
               {lesson.kind === 'show' ? (
                 <button className="btn btn-primary" type="button" onClick={acknowledge}>
-                  我明白了
+                  <RubyText text="我明白了" />
                 </button>
               ) : (
                 phase !== 'try' && (
@@ -242,7 +276,7 @@ export function TutorialScreen({ onBack, onFinish }: TutorialScreenProps) {
                     type="button"
                     onClick={startTry}
                   >
-                    我来试试
+                    <RubyText text="我来试试" />
                   </button>
                 )
               )}
@@ -252,21 +286,23 @@ export function TutorialScreen({ onBack, onFinish }: TutorialScreenProps) {
           <div className="lesson-tools">
             {phase === 'try' && lesson.kind !== 'intro' && (
               <button type="button" onClick={requestHint}>
-                看一步提示
+                <RubyText text="看一步提示" />
               </button>
             )}
             {demoing && (
               <button type="button" onClick={() => setSpeed((value) => (value === 1 ? 2 : 1))}>
-                {speed === 1 ? '1× 慢放' : '2× 快放'}
+                <RubyText text={speed === 1 ? '1× 慢放' : '2× 快放'} />
               </button>
             )}
             {(demoing || phase === 'try') && (
               <button type="button" onClick={startTry}>
-                重新开始
+                <RubyText text="重新开始" />
               </button>
             )}
             <span className="lesson-steps">
-              {demoing ? `演示 ${demoStep}/${lesson.demoMoves.length}` : `已走 ${steps} 步`}
+              <RubyText
+                text={demoing ? `演示 ${demoStep}/${lesson.demoMoves.length}` : `已走 ${steps} 步`}
+              />
             </span>
           </div>
         </div>
@@ -274,10 +310,10 @@ export function TutorialScreen({ onBack, onFinish }: TutorialScreenProps) {
 
       <nav className="tutorial-nav" aria-label="教程翻页">
         <button className="btn btn-ghost" type="button" disabled={lessonIndex === 0} onClick={goPrevious}>
-          上一课
+          <RubyText text="上一课" />
         </button>
         <span>
-          {completed.size} / {TUTORIAL_LESSONS.length} 已学会
+          <RubyText text={`${completed.size} / ${TUTORIAL_LESSONS.length} 已学会`} />
         </span>
         <button
           className="btn btn-ghost"
@@ -285,7 +321,7 @@ export function TutorialScreen({ onBack, onFinish }: TutorialScreenProps) {
           disabled={lessonIndex === TUTORIAL_LESSONS.length - 1}
           onClick={goNext}
         >
-          下一课
+          <RubyText text="下一课" />
         </button>
       </nav>
     </div>

@@ -83,7 +83,7 @@
   margin-top: 2px;
 }
 
-.result-chips span {
+.result-chips > span {
   padding: 4px 10px;
   border-radius: 999px;
   background: #fff3c9;
@@ -95,6 +95,10 @@
 .result-chips .chip-good {
   background: #e5f6e7;
   color: #2f8a45;
+}
+
+.result-speak {
+  margin-left: auto;
 }
 
 .result-tabs {
@@ -265,5 +269,12 @@
 
   .result-facts {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .result-actions .btn {
+    min-width: 0;
+    padding: 11px 10px;
+    font-size: 14px;
+    white-space: nowrap;
   }
 }

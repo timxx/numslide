@@ -9,6 +9,8 @@ import type { Board, Direction, Size } from '../../core/types';
 import type { GameMode, QuestionRecord, SessionRecord } from '../../storage/records';
 import type { Settings } from '../../storage/settings';
 import { GameBoard } from '../components/Board';
+import { RubyText } from '../components/RubyText';
+import { speak } from '../speech';
 import './../styles/game.css';
 
 const PREP_MS = 3000;
@@ -164,6 +166,7 @@ export function GameScreen({
       board: state.startBoard,
       moves: [...state.moves],
     });
+    speak(passed ? `太棒了，完成！用了 ${state.steps} 步。` : '时间到了，这题没有完成。');
     bump();
   }, []);
 
@@ -234,6 +237,7 @@ export function GameScreen({
       state.prepUntil = performance.now() + PREP_MS;
       state.hint = null;
       state.notice = '';
+      speak(`第 ${nextIndex + 1} 题，准备好了吗？`);
       bump();
       return;
     }
@@ -245,12 +249,14 @@ export function GameScreen({
     if (state.phase !== 'playing') return;
     if (state.size !== 3) {
       state.notice = '4×4 先自己试试：先把第一行排好，再排第一列。';
+      speak(state.notice);
       bump();
       return;
     }
     const move = nextMove(state.board, SOLVED_3_GOAL);
     state.hint = move;
     state.notice = move === null ? '已经排好啦！' : '点一下蓝框里的数字试试。';
+    speak(state.notice);
     bump();
   }, []);
 
@@ -264,6 +270,7 @@ export function GameScreen({
     state.phase = 'playing';
     state.hint = null;
     state.notice = '重新开始了，慢慢来。';
+    speak(state.notice);
     bump();
   }, []);
 
@@ -271,6 +278,7 @@ export function GameScreen({
     const state = stateRef.current!;
     if (state.records.length > 0) onSave(buildSession(state));
     stateRef.current = createState('practice', size, settings);
+    speak('新的一题，准备好了吗？');
     bump();
   }, [onSave, size, settings]);
 
@@ -285,6 +293,11 @@ export function GameScreen({
     }
     onExit();
   }, [onExit]);
+
+  // 第一题开场只播一次（StrictMode 下 createState 会被调用两次，所以放在 effect 里）。
+  useEffect(() => {
+    speak('第 1 题，准备好了吗？');
+  }, []);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -342,6 +355,7 @@ export function GameScreen({
   const progress = isChallenge ? Math.min(1, elapsed / state.limitMs) : 0;
   const prepCount = Math.max(1, Math.ceil((state.prepUntil - performance.now()) / 1000));
   const record = state.records[state.records.length - 1];
+  const tip = state.notice || '点击空格旁边的方块，也可以滑动或按方向键';
 
   return (
     <div className="app game">
@@ -350,7 +364,9 @@ export function GameScreen({
           ←
         </button>
         <div className="game-title">
-          <span>{isChallenge ? '闯关模式' : '自由练习'}</span>
+          <span>
+            <RubyText text={isChallenge ? '闯关模式' : '自由练习'} />
+          </span>
           <small>
             {size} × {size}
           </small>
@@ -384,19 +400,25 @@ export function GameScreen({
 
       <div className="hud-stats">
         <div className={`hud-stat${warning ? ' is-warning' : ''}`}>
-          <span>时间</span>
+          <span>
+            <RubyText text="时间" />
+          </span>
           <strong>
             {isChallenge ? formatCountdown(remaining) : formatDuration(elapsed)}
           </strong>
         </div>
         <div className="hud-stat">
-          <span>步数</span>
+          <span>
+            <RubyText text="步数" />
+          </span>
           <strong>{state.steps}</strong>
         </div>
         <div className="hud-stat">
-          <span>{isChallenge ? '题目' : '时限'}</span>
+          <span>
+            <RubyText text={isChallenge ? '题目' : '时限'} />
+          </span>
           <strong>
-            {isChallenge ? `${questionNo} / ${total}` : '不限时'}
+            {isChallenge ? `${questionNo} / ${total}` : <RubyText text="不限时" />}
           </strong>
         </div>
       </div>
@@ -420,9 +442,13 @@ export function GameScreen({
         {state.phase === 'prep' && (
           <div className="stage-overlay">
             <div className="overlay-card prep">
-              <span className="eyebrow">第 {questionNo} 题</span>
+              <span className="eyebrow">
+                <RubyText text={`第 ${questionNo} 题`} />
+              </span>
               <strong className="prep-count">{prepCount}</strong>
-              <p>准备好了吗？</p>
+              <p>
+                <RubyText text="准备好了吗？" />
+              </p>
             </div>
           </div>
         )}
@@ -433,10 +459,14 @@ export function GameScreen({
               <span className="result-emoji" aria-hidden="true">
                 ☕
               </span>
-              <h2>已暂停</h2>
-              <p className="result-line">计时已经停止，休息一下。</p>
+              <h2>
+                <RubyText text="已暂停" />
+              </h2>
+              <p className="result-line">
+                <RubyText text="计时已经停止，休息一下。" />
+              </p>
               <button className="btn btn-primary btn-wide" type="button" onClick={togglePause}>
-                继续
+                <RubyText text="继续" />
               </button>
             </div>
           </div>
@@ -448,24 +478,32 @@ export function GameScreen({
               <span className="result-emoji" aria-hidden="true">
                 {state.lastCompleted ? '🎉' : '⏰'}
               </span>
-              <h2>{state.lastCompleted ? '完成！' : '时间到'}</h2>
+              <h2>
+                <RubyText text={state.lastCompleted ? '完成！' : '时间到'} />
+              </h2>
               <p className="result-line">
-                {state.lastCompleted
-                  ? `${formatDuration(state.elapsedMs)} · ${state.steps} 步`
-                  : `${formatDuration(state.limitMs)} 内没有完成`}
+                <RubyText
+                  text={
+                    state.lastCompleted
+                      ? `${formatDuration(state.elapsedMs)} · ${state.steps} 步`
+                      : `${formatDuration(state.limitMs)} 内没有完成`
+                  }
+                />
               </p>
-              <div className="result-score">+{record?.score ?? 0} 分</div>
+              <div className="result-score">
+                +{record?.score ?? 0} <RubyText text="分" />
+              </div>
               {isChallenge ? (
                 <button className="btn btn-primary btn-wide" type="button" onClick={nextQuestion}>
-                  {state.index + 1 < total ? '下一题' : '查看本局结果'}
+                  <RubyText text={state.index + 1 < total ? '下一题' : '查看本局结果'} />
                 </button>
               ) : (
                 <div className="overlay-actions">
                   <button className="btn btn-ghost" type="button" onClick={finishPractice}>
-                    查看记录
+                    <RubyText text="查看记录" />
                   </button>
                   <button className="btn btn-primary" type="button" onClick={practiceAgain}>
-                    再练一题
+                    <RubyText text="再练一题" />
                   </button>
                 </div>
               )}
@@ -477,15 +515,19 @@ export function GameScreen({
       {!isChallenge && (state.phase === 'playing' || state.phase === 'paused') && (
         <div className="practice-tools">
           <button className="btn btn-ghost practice-btn" type="button" onClick={requestHint}>
-            💡 看一步提示
+            <span aria-hidden="true">💡 </span>
+            <RubyText text="看一步提示" />
           </button>
           <button className="btn btn-ghost practice-btn" type="button" onClick={restartPractice}>
-            ↺ 重新开始
+            <span aria-hidden="true">↺ </span>
+            <RubyText text="重新开始" />
           </button>
         </div>
       )}
 
-      <p className="game-tip">{state.notice || '点击空格旁边的方块，也可以滑动或按方向键'}</p>
+      <p className="game-tip">
+        <RubyText text={tip} />
+      </p>
     </div>
   );
 }

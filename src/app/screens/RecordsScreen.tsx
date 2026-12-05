@@ -2,6 +2,8 @@ import { useState } from 'react';
 import type { Size } from '../../core/types';
 import { formatDuration } from '../../core/time';
 import { bestScore, bestTime, type SessionRecord } from '../../storage/records';
+import { RubyText } from '../components/RubyText';
+import { SpeakButton } from '../components/SpeakButton';
 import './../styles/records.css';
 
 type Filter = 'all' | Size;
@@ -21,6 +23,8 @@ function formatDate(timestamp: number): string {
   if (sameDay) return `今天 ${clock}`;
   return `${date.getMonth() + 1}月${date.getDate()}日 ${clock}`;
 }
+
+const RECORDS_INTRO = '我的记录。看看每一局的步数和用时。';
 
 export function RecordsScreen({ sessions, onBack, onStart, onClear }: RecordsScreenProps) {
   const [filter, setFilter] = useState<Filter>('all');
@@ -50,8 +54,10 @@ export function RecordsScreen({ sessions, onBack, onStart, onClear }: RecordsScr
         <button className="icon-btn" type="button" aria-label="返回首页" onClick={onBack}>
           ←
         </button>
-        <h1>我的记录</h1>
-        <span style={{ width: 42 }} />
+        <h1>
+          <RubyText text="我的记录" />
+        </h1>
+        <SpeakButton text={RECORDS_INTRO} />
       </header>
 
       <div className="records-filter" role="group" aria-label="按棋盘筛选">
@@ -63,22 +69,28 @@ export function RecordsScreen({ sessions, onBack, onStart, onClear }: RecordsScr
             aria-pressed={filter === value}
             onClick={() => setFilter(value)}
           >
-            {value === 'all' ? '全部' : `${value} × ${value}`}
+            {value === 'all' ? <RubyText text="全部" /> : `${value} × ${value}`}
           </button>
         ))}
       </div>
 
       <section className="records-stats">
         <div className="stat">
-          <span>最佳得分</span>
+          <span>
+            <RubyText text="最佳得分" />
+          </span>
           <strong>{best > 0 ? best : '—'}</strong>
         </div>
         <div className="stat">
-          <span>最快完成</span>
+          <span>
+            <RubyText text="最快完成" />
+          </span>
           <strong>{fastest === null ? '—' : formatDuration(fastest)}</strong>
         </div>
         <div className="stat">
-          <span>累计步数</span>
+          <span>
+            <RubyText text="累计步数" />
+          </span>
           <strong>{totalSteps}</strong>
         </div>
       </section>
@@ -86,14 +98,18 @@ export function RecordsScreen({ sessions, onBack, onStart, onClear }: RecordsScr
       {visible.length === 0 ? (
         <section className="card records-empty">
           <span aria-hidden="true">🌈</span>
-          <h2>还没有记录</h2>
-          <p>完成一局闯关，就能看到每次的步数和用时啦。</p>
+          <h2>
+            <RubyText text="还没有记录" />
+          </h2>
+          <p>
+            <RubyText text="完成一局闯关，就能看到每次的步数和用时啦。" />
+          </p>
           <div className="records-empty-actions">
             <button className="btn btn-primary" type="button" onClick={() => onStart(3)}>
-              玩 3 × 3
+              <RubyText text="玩 3 × 3" />
             </button>
             <button className="btn btn-ghost" type="button" onClick={() => onStart(4)}>
-              玩 4 × 4
+              <RubyText text="玩 4 × 4" />
             </button>
           </div>
         </section>
@@ -112,24 +128,34 @@ export function RecordsScreen({ sessions, onBack, onStart, onClear }: RecordsScr
                 >
                   <div className="session-main">
                     <span className={`mode-tag ${session.mode}`}>
-                      {session.mode === 'challenge' ? '闯关' : '练习'}
+                      <RubyText text={session.mode === 'challenge' ? '闯关' : '练习'} />
                     </span>
-                    <strong>{formatDate(session.playedAt)}</strong>
+                    <strong>
+                      <RubyText text={formatDate(session.playedAt)} />
+                    </strong>
                     <small>
-                      {session.size} × {session.size} · {session.questions.length} 题
+                      <RubyText
+                        text={`${session.size} × ${session.size} · ${session.questions.length} 题`}
+                      />
                     </small>
                   </div>
                   <div className="session-score">
                     <strong>{session.score}</strong>
-                    <span>分</span>
+                    <span>
+                      <RubyText text="分" />
+                    </span>
                   </div>
                 </button>
 
                 <div className="session-meta">
-                  <span>用时 {formatDuration(session.totalMs)}</span>
-                  <span>{session.totalSteps} 步</span>
                   <span>
-                    答对 {correct}/{session.questions.length}
+                    <RubyText text={`用时 ${formatDuration(session.totalMs)}`} />
+                  </span>
+                  <span>
+                    <RubyText text={`${session.totalSteps} 步`} />
+                  </span>
+                  <span>
+                    <RubyText text={`答对 ${correct}/${session.questions.length}`} />
                   </span>
                 </div>
 
@@ -137,11 +163,19 @@ export function RecordsScreen({ sessions, onBack, onStart, onClear }: RecordsScr
                   <ul className="session-questions">
                     {session.questions.map((question, index) => (
                       <li key={index}>
-                        <span>第 {index + 1} 题</span>
-                        <span>{formatDuration(question.elapsedMs)}</span>
-                        <span>{question.steps} 步</span>
+                        <span>
+                          <RubyText text={`第 ${index + 1} 题`} />
+                        </span>
+                        <span>
+                          <RubyText text={formatDuration(question.elapsedMs)} />
+                        </span>
+                        <span>
+                          <RubyText text={`${question.steps} 步`} />
+                        </span>
                         <span className={question.completed ? 'ok' : 'no'}>
-                          {question.completed ? `${question.score} 分` : '未完成'}
+                          <RubyText
+                            text={question.completed ? `${question.score} 分` : '未完成'}
+                          />
                         </span>
                       </li>
                     ))}
@@ -155,7 +189,7 @@ export function RecordsScreen({ sessions, onBack, onStart, onClear }: RecordsScr
 
       {visible.length > 0 && (
         <button className="records-clear" type="button" onClick={clearAll}>
-          清空所有记录
+          <RubyText text="清空所有记录" />
         </button>
       )}
     </div>

@@ -15,6 +15,12 @@
   gap: 12px;
 }
 
+.home-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .brand-mark {
   width: 46px;
   height: 46px;
