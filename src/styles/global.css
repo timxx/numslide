@@ -113,6 +113,11 @@ p {
   font-size: 16px;
   font-weight: 700;
   line-height: 1.1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  text-align: center;
   transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
   touch-action: manipulation;
 }
@@ -194,6 +199,67 @@ p {
   border: 0;
 }
 
+/* ---- 拼音标注 ---- */
+
+ruby {
+  ruby-position: over;
+  ruby-align: center;
+}
+
+/* 拼音容器只做语义标记，不能让页面里原有的 span 规则改了字号/粗细。 */
+.rt {
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  font-family: inherit !important;
+  color: inherit !important;
+  letter-spacing: inherit !important;
+  /* 给上面那行拼音留出高度，否则会和上一行文字挤在一起。 */
+  line-height: 2.05;
+}
+
+rt {
+  font-size: 0.56em;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  color: inherit;
+  opacity: 0.78;
+  user-select: none;
+}
+
+html[data-pinyin='off'] rt {
+  display: none;
+}
+
+/* ---- 朗读按钮 ---- */
+
+.speak-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 6px 13px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.8);
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 3px 10px rgba(148, 104, 12, 0.08);
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+
+.speak-btn:active {
+  transform: scale(0.96);
+  background: #fff3c9;
+}
+
+.speak-btn[aria-pressed='true'] {
+  color: var(--gold-ink);
+  background: #fff3c9;
+  border-color: var(--gold-2);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -203,3 +269,4 @@ p {
     transition-duration: 0.01ms !important;
   }
 }
+
