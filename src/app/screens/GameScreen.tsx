@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useReducer, useRef } from 'react';
 import { isSolved, moveByDirection, moveTile } from '../../core/board';
 import { generate3x3, generate4x4 } from '../../core/generate';
+import { nextMove } from '../../core/path';
 import { computeScore } from '../../core/scoring';
 import { formatCountdown, formatDuration } from '../../core/time';
+import { SOLVED_3_GOAL } from '../../core/tutorial-specs';
 import type { Board, Direction, Size } from '../../core/types';
 import type { GameMode, QuestionRecord, SessionRecord } from '../../storage/records';
 import type { Settings } from '../../storage/settings';
@@ -33,6 +35,8 @@ interface GameState {
   prepUntil: number;
   runningSince: number | null;
   lastCompleted: boolean;
+  hint: number | null;
+  notice: string;
 }
 
 interface GameScreenProps {
@@ -88,6 +92,8 @@ function createState(mode: GameMode, size: Size, settings: Settings): GameState 
     prepUntil: performance.now() + PREP_MS,
     runningSince: null,
     lastCompleted: false,
+    hint: null,
+    notice: '',
   };
   return state;
 }
@@ -167,6 +173,8 @@ export function GameScreen({
       state.board = next;
       state.steps += 1;
       state.moves.push(tileIndex);
+      state.hint = null;
+      state.notice = '';
       if (isSolved(next)) {
         finishQuestion(true);
         return;
@@ -224,11 +232,40 @@ export function GameScreen({
       state.runningSince = null;
       state.phase = 'prep';
       state.prepUntil = performance.now() + PREP_MS;
+      state.hint = null;
+      state.notice = '';
       bump();
       return;
     }
     onFinish(buildSession(state));
   }, [onFinish]);
+
+  const requestHint = useCallback(() => {
+    const state = stateRef.current!;
+    if (state.phase !== 'playing') return;
+    if (state.size !== 3) {
+      state.notice = '4×4 先自己试试：先把第一行排好，再排第一列。';
+      bump();
+      return;
+    }
+    const move = nextMove(state.board, SOLVED_3_GOAL);
+    state.hint = move;
+    state.notice = move === null ? '已经排好啦！' : '点一下蓝框里的数字试试。';
+    bump();
+  }, []);
+
+  const restartPractice = useCallback(() => {
+    const state = stateRef.current!;
+    state.board = state.startBoard;
+    state.steps = 0;
+    state.moves = [];
+    state.elapsedMs = 0;
+    state.runningSince = performance.now();
+    state.phase = 'playing';
+    state.hint = null;
+    state.notice = '重新开始了，慢慢来。';
+    bump();
+  }, []);
 
   const practiceAgain = useCallback(() => {
     const state = stateRef.current!;
@@ -359,7 +396,7 @@ export function GameScreen({
         <div className="hud-stat">
           <span>{isChallenge ? '题目' : '时限'}</span>
           <strong>
-            {isChallenge ? `${questionNo} / ${total}` : formatDuration(state.limitMs)}
+            {isChallenge ? `${questionNo} / ${total}` : '不限时'}
           </strong>
         </div>
       </div>
@@ -375,6 +412,7 @@ export function GameScreen({
           board={state.board}
           size={size}
           disabled={state.phase !== 'playing'}
+          hint={state.hint}
           onTileClick={handleTile}
           onDirection={handleDirection}
         />
@@ -436,7 +474,18 @@ export function GameScreen({
         )}
       </div>
 
-      <p className="game-tip">点击空格旁边的方块，也可以滑动或按方向键</p>
+      {!isChallenge && (state.phase === 'playing' || state.phase === 'paused') && (
+        <div className="practice-tools">
+          <button className="btn btn-ghost practice-btn" type="button" onClick={requestHint}>
+            💡 看一步提示
+          </button>
+          <button className="btn btn-ghost practice-btn" type="button" onClick={restartPractice}>
+            ↺ 重新开始
+          </button>
+        </div>
+      )}
+
+      <p className="game-tip">{state.notice || '点击空格旁边的方块，也可以滑动或按方向键'}</p>
     </div>
   );
 }

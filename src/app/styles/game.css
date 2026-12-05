@@ -222,6 +222,18 @@
   width: 100%;
 }
 
+.practice-tools {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  padding: 4px 0 2px;
+}
+
+.practice-btn {
+  padding: 8px 16px;
+  font-size: 13px;
+}
+
 .game-tip {
   padding: 2px 8px 0;
   text-align: center;
