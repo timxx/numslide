@@ -6,6 +6,7 @@
 - 每局 5 题，每题独立倒计时、独立计分
 - 记录每一步和每题用时，结算页可看正确 / 错误题目
 - 6 关「新手上路」互动教程：演示 + 自己动手 + 一步提示
+- 汉字上方标拼音（可一键关掉），页面朗读（浏览器语音，可一键关掉），给还认不全字的小朋友
 - 手机触屏滑动、电脑方向键 / WASD、鼠标点击都支持
 - 棋盘可配置：3 × 3 默认 90 秒，4 × 4 默认 5 分钟，另有 60 秒冲刺档
 - 数据只存在浏览器 localStorage，不上传
@@ -101,17 +102,27 @@ VITE_BASE=/numslide/ npm run build
 
 演示路径是离线用 BFS 算好、写进 `src/core/tutorial-data.ts` 的；`scripts/gen-tutorial.mjs` 可以重新生成，`tests/tutorial.test.ts` 会验证每一步都合法并真的到达目标。外部视频（B 站等）适合当补充，但不内嵌，避免广告、失效和版权问题。
 
+## 语音与拼音
+
+给还认不全字的小朋友准备的两件事，设置页都能单独关掉：
+
+- **拼音标注**：所有界面文字用 `<ruby>` 在汉字上方标读音。字典和分词在 `src/core/pinyin.ts`（约 400 个汉字 + 「挑战 / 漂亮 / 着急」这类多音词），`RubyText` 组件负责渲染。`html[data-pinyin='off'] rt { display: none }` 负责一键隐藏，关掉后排版会回到原来的紧凑样式。
+- **语音朗读**：教程页进入就朗读本课标题、要点，点按钮、走错、完成时也会提示；游戏页朗读题目开始、提示和完成；结算页朗读成绩；其它页顶部有 🔊 按钮可以随时重读。用的是浏览器自带 `speechSynthesis`（`src/app/speech.ts`），不需要联网也不需要音频文件，找不到中文语音时会用系统默认声音。iOS 需要先点一下页面才会出声，这是浏览器自己的限制。
+
+新增文字时记得跑 `npm run test:run`：`tests/pinyin.test.ts` 会扫描 `src` 里每个汉字，字典里漏了会直接报出来。
+
 ## 目录结构
 
 ```
 src/
-  core/          纯 TS：棋盘规则、随机生成、3×3 BFS 求解、计分、教程数据
+  core/          纯 TS：棋盘规则、随机生成、3×3 BFS 求解、计分、教程数据、拼音字典
   storage/       localStorage 适配器、记录、设置
   app/
-    components/  Board（棋盘）、MiniBoard（结算页小棋盘）
+    components/  Board（棋盘）、MiniBoard（结算页小棋盘）、RubyText（拼音）、SpeakButton（朗读）
     screens/     Home / Game / Result / Records / Settings / Tutorial
     styles/      各页面 CSS
     router.ts    hash 路由
+    speech.ts    浏览器语音朗读封装
   styles/        全局变量与基础样式
 tests/           Vitest 单元测试
 scripts/         截图、端到端、教程数据生成脚本
