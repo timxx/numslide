@@ -71,7 +71,7 @@ const tiles = async (page) => page.locator('.board .tile').allTextContents();
   await next(page);
   await shot(page, 'tutorial-05-one');
   await page.getByRole('button', { name: '演示给我看' }).click();
-  await page.waitForTimeout(1400);
+  await page.waitForTimeout(3800);
   await shot(page, 'tutorial-06-one-demo');
   await page.getByRole('button', { name: '跟我做' }).click();
   await page.waitForTimeout(300);
@@ -90,7 +90,7 @@ const tiles = async (page) => page.locator('.board .tile').allTextContents();
   await next(page);
   await shot(page, 'tutorial-11-row');
   await page.getByRole('button', { name: '演示给我看' }).click();
-  await page.waitForTimeout(2600);
+  await page.waitForTimeout(5000);
   await shot(page, 'tutorial-12-row-demo');
 
   // 7 最后三个转一圈。
@@ -113,14 +113,14 @@ const tiles = async (page) => page.locator('.board .tile').allTextContents();
   await next(page);
   await shot(page, 'tutorial-17-pair4');
   await page.getByRole('button', { name: '演示给我看' }).click();
-  await page.waitForTimeout(1800);
+  await page.waitForTimeout(2600);
   await shot(page, 'tutorial-18-pair4-demo');
 
   // 12 4×4 最后三个。
   await next(page);
   await shot(page, 'tutorial-19-last3');
   await page.getByRole('button', { name: '演示给我看' }).click();
-  await page.waitForTimeout(3400);
+  await page.waitForTimeout(5600);
   const solved = (await tiles(page)).join(',') ===
     Array.from({ length: 15 }, (_, index) => index + 1).join(',');
   await shot(page, 'tutorial-20-last3-demo');

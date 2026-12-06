@@ -15,7 +15,10 @@ interface TutorialScreenProps {
   onFinish: () => void;
 }
 
-const DEMO_DELAY = 620;
+/** 高亮停一会儿，让人看清这一步要点哪个数字。 */
+const DEMO_HOLD = 820;
+/** 走完再停一会儿，让人看清数字滑到哪了。 */
+const DEMO_SETTLE = 320;
 
 function openingMessage(kind: 'intro' | 'show' | 'goal', guided: boolean): string {
   if (kind === 'show') return '要点都在上面，看懂后点「我明白了」继续。';
@@ -76,13 +79,17 @@ export function TutorialScreen({ onBack, onFinish }: TutorialScreenProps) {
 
     const tileIndex = lesson.demoMoves[demoStep];
     setHint(tileIndex);
+    let settleTimer = 0;
     const timer = window.setTimeout(() => {
       setBoard((previous) => moveTile(previous, tileIndex) ?? previous);
-      setDemoStep((step) => step + 1);
       setHint(null);
-    }, DEMO_DELAY / speed);
+      settleTimer = window.setTimeout(() => setDemoStep((step) => step + 1), DEMO_SETTLE / speed);
+    }, DEMO_HOLD / speed);
 
-    return () => window.clearTimeout(timer);
+    return () => {
+      window.clearTimeout(timer);
+      window.clearTimeout(settleTimer);
+    };
   }, [phase, demoStep, lesson, speed]);
 
   const applyMove = useCallback(
@@ -172,7 +179,7 @@ export function TutorialScreen({ onBack, onFinish }: TutorialScreenProps) {
     setGuideIndex(null);
     setHint(null);
     setPhase('demo');
-    sayMessage('看好数字和空格，演示开始…');
+    sayMessage('看好高亮的那个数字，演示开始…');
   };
 
   const startFree = () => {
@@ -396,8 +403,12 @@ export function TutorialScreen({ onBack, onFinish }: TutorialScreenProps) {
                 </button>
               )}
             {demoing && (
-              <button type="button" onClick={() => setSpeed((value) => (value === 1 ? 2 : 1))}>
-                <RubyText text={speed === 1 ? '1× 慢放' : '2× 快放'} />
+              <button
+                type="button"
+                aria-label={speed === 1 ? '演示快一点' : '演示慢一点'}
+                onClick={() => setSpeed((value) => (value === 1 ? 2 : 1))}
+              >
+                <RubyText text={speed === 1 ? '快一点' : '慢一点'} />
               </button>
             )}
             {guiding && (

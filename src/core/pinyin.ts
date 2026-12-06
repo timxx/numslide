@@ -79,7 +79,7 @@ export const PINYIN_DICT: Record<string, string> = {
   讲: 'jiang3', 套: 'tao4', 引: 'yin3', 离: 'li2', 系: 'xi4', 落: 'luo4', 请: 'qing3',
   绕: 'rao4', 碰: 'peng4', 夫: 'fu1', 费: 'fei4', 近: 'jin4', 并: 'bing4', 互: 'hu4',
   相: 'xiang1', 挡: 'dang3', 待: 'dai1', 爬: 'pa2', 之: 'zhi1', 麻: 'ma2', 烦: 'fan2',
-  连: 'lian2', 偶: 'ou3',
+  连: 'lian2', 偶: 'ou3', 儿: 'er2',
 };
 
 /** 多音字词组：整词读音，优先于单字表。 */
