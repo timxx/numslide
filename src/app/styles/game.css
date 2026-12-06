@@ -166,31 +166,6 @@
   color: var(--ink-soft);
 }
 
-.overlay-card.prep {
-  padding: 26px 20px;
-}
-
-.overlay-card.prep p {
-  margin-top: 16px;
-}
-
-.prep-count {
-  display: block;
-  margin: 4px 0;
-  font-family: var(--font-num);
-  font-size: 68px;
-  line-height: 1;
-  color: var(--gold-ink);
-  animation: pop 0.4s ease;
-}
-
-@keyframes pop {
-  from {
-    scale: 0.7;
-    opacity: 0.4;
-  }
-}
-
 .result-emoji {
   display: block;
   font-size: 42px;

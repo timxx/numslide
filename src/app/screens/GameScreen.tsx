@@ -12,8 +12,6 @@ import { GameBoard } from '../components/Board';
 import { RubyText } from '../components/RubyText';
 import './../styles/game.css';
 
-const PREP_MS = 3000;
-
 interface QuestionPlan {
   board: Board;
   optimal: number | null;
@@ -32,8 +30,7 @@ interface GameState {
   moves: number[];
   records: QuestionRecord[];
   elapsedMs: number;
-  phase: 'prep' | 'playing' | 'paused' | 'done';
-  prepUntil: number;
+  phase: 'playing' | 'paused' | 'done';
   runningSince: number | null;
   lastCompleted: boolean;
   hint: number | null;
@@ -89,9 +86,8 @@ function createState(mode: GameMode, size: Size, settings: Settings): GameState 
     moves: [],
     records: [],
     elapsedMs: 0,
-    phase: 'prep',
-    prepUntil: performance.now() + PREP_MS,
-    runningSince: null,
+    phase: 'playing',
+    runningSince: performance.now(),
     lastCompleted: false,
     hint: null,
     notice: '',
@@ -230,9 +226,8 @@ export function GameScreen({
       state.steps = 0;
       state.moves = [];
       state.elapsedMs = 0;
-      state.runningSince = null;
-      state.phase = 'prep';
-      state.prepUntil = performance.now() + PREP_MS;
+      state.runningSince = performance.now();
+      state.phase = 'playing';
       state.hint = null;
       state.notice = '';
       bump();
@@ -281,7 +276,7 @@ export function GameScreen({
 
   const exit = useCallback(() => {
     const state = stateRef.current!;
-    if (state.phase === 'prep' || state.phase === 'playing' || state.phase === 'paused') {
+    if (state.phase === 'playing' || state.phase === 'paused') {
       if (!window.confirm('退出本局？本局成绩不会保存。')) return;
     }
     onExit();
@@ -290,13 +285,7 @@ export function GameScreen({
   useEffect(() => {
     const timer = window.setInterval(() => {
       const state = stateRef.current!;
-      if (state.phase === 'prep') {
-        if (performance.now() >= state.prepUntil) {
-          state.phase = 'playing';
-          state.runningSince = performance.now();
-        }
-        bump();
-      } else if (state.phase === 'playing') {
+      if (state.phase === 'playing') {
         const elapsed = elapsedOf(state);
         if (state.enforceLimit && elapsed >= state.limitMs) {
           finishQuestion(false);
@@ -341,7 +330,6 @@ export function GameScreen({
   const isChallenge = mode === 'challenge';
   const warning = isChallenge && remaining <= 20_000;
   const progress = isChallenge ? Math.min(1, elapsed / state.limitMs) : 0;
-  const prepCount = Math.max(1, Math.ceil((state.prepUntil - performance.now()) / 1000));
   const record = state.records[state.records.length - 1];
   const tip = state.notice || '点击空格旁边的方块，也可以滑动或按方向键';
 
@@ -426,20 +414,6 @@ export function GameScreen({
           onTileClick={handleTile}
           onDirection={handleDirection}
         />
-
-        {state.phase === 'prep' && (
-          <div className="stage-overlay">
-            <div className="overlay-card prep">
-              <span className="eyebrow">
-                <RubyText text={`第 ${questionNo} 题`} />
-              </span>
-              <strong className="prep-count">{prepCount}</strong>
-              <p>
-                <RubyText text="准备好了吗？" />
-              </p>
-            </div>
-          </div>
-        )}
 
         {state.phase === 'paused' && (
           <div className="stage-overlay">
