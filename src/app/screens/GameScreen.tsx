@@ -10,7 +10,6 @@ import type { GameMode, QuestionRecord, SessionRecord } from '../../storage/reco
 import type { Settings } from '../../storage/settings';
 import { GameBoard } from '../components/Board';
 import { RubyText } from '../components/RubyText';
-import { speak } from '../speech';
 import './../styles/game.css';
 
 const PREP_MS = 3000;
@@ -166,7 +165,6 @@ export function GameScreen({
       board: state.startBoard,
       moves: [...state.moves],
     });
-    speak(passed ? `太棒了，完成！用了 ${state.steps} 步。` : '时间到了，这题没有完成。');
     bump();
   }, []);
 
@@ -237,7 +235,6 @@ export function GameScreen({
       state.prepUntil = performance.now() + PREP_MS;
       state.hint = null;
       state.notice = '';
-      speak(`第 ${nextIndex + 1} 题，准备好了吗？`);
       bump();
       return;
     }
@@ -249,14 +246,12 @@ export function GameScreen({
     if (state.phase !== 'playing') return;
     if (state.size !== 3) {
       state.notice = '4×4 先自己试试：先把第一行排好，再排第一列。';
-      speak(state.notice);
       bump();
       return;
     }
     const move = nextMove(state.board, SOLVED_3_GOAL);
     state.hint = move;
     state.notice = move === null ? '已经排好啦！' : '点一下蓝框里的数字试试。';
-    speak(state.notice);
     bump();
   }, []);
 
@@ -270,7 +265,6 @@ export function GameScreen({
     state.phase = 'playing';
     state.hint = null;
     state.notice = '重新开始了，慢慢来。';
-    speak(state.notice);
     bump();
   }, []);
 
@@ -278,7 +272,6 @@ export function GameScreen({
     const state = stateRef.current!;
     if (state.records.length > 0) onSave(buildSession(state));
     stateRef.current = createState('practice', size, settings);
-    speak('新的一题，准备好了吗？');
     bump();
   }, [onSave, size, settings]);
 
@@ -293,11 +286,6 @@ export function GameScreen({
     }
     onExit();
   }, [onExit]);
-
-  // 第一题开场只播一次（StrictMode 下 createState 会被调用两次，所以放在 effect 里）。
-  useEffect(() => {
-    speak('第 1 题，准备好了吗？');
-  }, []);
 
   useEffect(() => {
     const timer = window.setInterval(() => {

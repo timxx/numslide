@@ -18,7 +18,7 @@ export function SpeakButton({ text, label = '朗读', className }: SpeakButtonPr
       type="button"
       className={['speak-btn', className].filter(Boolean).join(' ')}
       title="朗读文字"
-      onClick={() => speak(text, { manual: true })}
+      onClick={() => speak(text)}
     >
       <span aria-hidden="true">🔊</span>
       <RubyText text={label} />

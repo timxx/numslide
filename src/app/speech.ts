@@ -3,6 +3,9 @@
  *
  * 只需要中文朗读：优先挑中文语音，语速稍微放慢一点，适合小学生听。
  * 不支持语音的浏览器里所有函数都安全地什么都不做。
+ *
+ * 产品约定：不在任何页面自动朗读。只有用户主动点页面上的 🔊 按钮时才出声，
+ * 避免突然开口吓到人。
  */
 
 const synthetic = typeof window !== 'undefined' && 'speechSynthesis' in window;
@@ -33,12 +36,11 @@ export function stopSpeech(): void {
 
 /** 朗读一段中文。会先停掉上一段，避免叠在一起。
  *
- * 默认受「语音播报」开关控制；点页面上那个 🔊 按钮时传 `manual: true`，
- * 即使自动播报关掉了，也照样读给孩子听。
+ * 受「语音播报」开关控制：开关关掉时，页面上点按钮也不会出声。
  */
-export function speak(text: string, options: { manual?: boolean } = {}): void {
+export function speak(text: string): void {
   if (!synthetic) return;
-  if (!enabled && options.manual !== true) return;
+  if (!enabled) return;
   const content = text.trim();
   if (!content) return;
 

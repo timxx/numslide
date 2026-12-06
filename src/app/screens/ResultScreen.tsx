@@ -1,11 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import type { CSSProperties } from 'react';
 import type { GameMode, QuestionRecord, SessionRecord } from '../../storage/records';
 import { formatDuration } from '../../core/time';
 import { MiniBoard } from '../components/MiniBoard';
 import { RubyText } from '../components/RubyText';
 import { SpeakButton } from '../components/SpeakButton';
-import { speak } from '../speech';
 import './../styles/result.css';
 
 interface ResultScreenProps {
@@ -95,11 +94,6 @@ export function ResultScreen({
   const totalSeconds = Math.round(session.totalMs / 1000);
   const summary = `总用时 ${formatDuration(session.totalMs)} · 共 ${session.totalSteps} 步 · 答对 ${correct}/${session.questions.length} 题`;
   const narration = `本局结果。得分 ${session.score} 分。${mood.title}${summary.replace(/·/g, '，')}。`;
-
-  // 一出结果就读一遍，方便还认不全字的小朋友。
-  useEffect(() => {
-    speak(narration);
-  }, [narration]);
 
   return (
     <div className="app result">

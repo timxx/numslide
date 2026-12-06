@@ -6,7 +6,6 @@ import { TUTORIAL_LESSONS } from '../../core/tutorial';
 import { GameBoard } from '../components/Board';
 import { RubyText } from '../components/RubyText';
 import { SpeakButton } from '../components/SpeakButton';
-import { speak } from '../speech';
 import './../styles/tutorial.css';
 
 type Phase = 'idle' | 'demo' | 'try' | 'done';
@@ -17,11 +16,6 @@ interface TutorialScreenProps {
 }
 
 const DEMO_DELAY = 620;
-
-/** 朗读用的文字：去掉表情符号，避免读出一串奇怪的音。 */
-function speakable(text: string): string {
-  return text.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').trim();
-}
 
 export function TutorialScreen({ onBack, onFinish }: TutorialScreenProps) {
   const [lessonIndex, setLessonIndex] = useState(0);
@@ -36,11 +30,6 @@ export function TutorialScreen({ onBack, onFinish }: TutorialScreenProps) {
   const [completed, setCompleted] = useState<ReadonlySet<string>>(() => new Set());
 
   const narration = `${lesson.title}。${lesson.subtitle}。${lesson.tips.join('')}`;
-
-  // 换一课时自动读一遍；点右上角的「朗读」可以再听一次。
-  useEffect(() => {
-    speak(narration);
-  }, [narration]);
 
   useEffect(() => {
     setBoard(lesson.board);
@@ -66,7 +55,6 @@ export function TutorialScreen({ onBack, onFinish }: TutorialScreenProps) {
       setPhase('idle');
       setHint(null);
       setMessage('演示结束。点「我来试试」，自己走一遍吧。');
-      speak('演示结束。点「我来试试」，自己走一遍吧。');
       return;
     }
 
@@ -100,7 +88,6 @@ export function TutorialScreen({ onBack, onFinish }: TutorialScreenProps) {
       if (done) {
         setPhase('done');
         setMessage('完成啦！真棒 🎉');
-        speak('完成啦！真棒。');
         markCompleted();
       }
     },
@@ -114,7 +101,6 @@ export function TutorialScreen({ onBack, onFinish }: TutorialScreenProps) {
 
   const sayMessage = (text: string) => {
     setMessage(text);
-    speak(speakable(text));
   };
 
   const startDemo = () => {

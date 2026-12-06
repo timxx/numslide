@@ -65,6 +65,9 @@ export const PINYIN_DICT: Record<string, string> = {
   安: 'an1', 地: 'di4', 做: 'zuo4', 叠: 'die2', 载: 'zai4', 触: 'chu4', 工: 'gong1',
   念: 'nian4', 而: 'er2', 体: 'ti3', 统: 'tong3', 改: 'gai3', 粗: 'cu1', 受: 'shou4',
   控: 'kong4', 那: 'na4', 即: 'ji2', 使: 'shi3', 孩: 'hai2',
+  游: 'you2', 戏: 'xi4', 产: 'chan3', 品: 'pin3', 约: 'yue1', 其: 'qi2', 等: 'deng3',
+  静: 'jing4', 户: 'hu4', 主: 'zhu3', 突: 'tu1', 口: 'kou3', 吓: 'xia4', 定: 'ding4',
+  何: 'he2',
 };
 
 /** 多音字词组：整词读音，优先于单字表。 */

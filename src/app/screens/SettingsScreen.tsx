@@ -66,7 +66,7 @@ export function SettingsScreen({ settings, onChange, onBack, onClearRecords }: S
                 <RubyText text="语音播报" />
               </h3>
               <p>
-                <RubyText text="读题目、提示和按钮，点「朗读」还能再听一次。" />
+                <RubyText text="默认不出声，点页面上的「朗读」按钮才朗读。" />
               </p>
             </div>
             <button
