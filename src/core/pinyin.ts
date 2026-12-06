@@ -68,6 +68,18 @@ export const PINYIN_DICT: Record<string, string> = {
   游: 'you2', 戏: 'xi4', 产: 'chan3', 品: 'pin3', 约: 'yue1', 其: 'qi2', 等: 'deng3',
   静: 'jing4', 户: 'hu4', 主: 'zhu3', 突: 'tu1', 口: 'kou3', 吓: 'xia4', 定: 'ding4',
   何: 'he2',
+  规: 'gui1', 则: 'ze2', 难: 'nan2', 易: 'yi4', 差: 'cha4', 实: 'shi2', 永: 'yong3',
+  远: 'yuan3', 摆: 'bai3', 另: 'ling4', 半: 'ban4', 怎: 'zen3', 状: 'zhuang4',
+  态: 'tai4', 剩: 'sheng4', 降: 'jiang4', 较: 'jiao4', 该: 'gai1', 硬: 'ying4',
+  塞: 'sai1', 谁: 'shei2', 决: 'jue2', 逆: 'ni4', 反: 'fan3', 悔: 'hui3', 办: 'ban4',
+  种: 'zhong3', 占: 'zhan4', 三: 'san1', 依: 'yi1', 补: 'bu3', 临: 'lin2',
+  各: 'ge4', 越: 'yue4', 项: 'xiang4', 懂: 'dong3', 亲: 'qin1', 者: 'zhe3',
+  跟: 'gen1', 现: 'xian4',
+  编: 'bian1', 拦: 'lan2', 话: 'hua4', 为: 'wei4', 招: 'zhao1', 证: 'zheng4',
+  讲: 'jiang3', 套: 'tao4', 引: 'yin3', 离: 'li2', 系: 'xi4', 落: 'luo4', 请: 'qing3',
+  绕: 'rao4', 碰: 'peng4', 夫: 'fu1', 费: 'fei4', 近: 'jin4', 并: 'bing4', 互: 'hu4',
+  相: 'xiang1', 挡: 'dang3', 待: 'dai1', 爬: 'pa2', 之: 'zhi1', 麻: 'ma2', 烦: 'fan2',
+  连: 'lian2', 偶: 'ou3',
 };
 
 /** 多音字词组：整词读音，优先于单字表。 */

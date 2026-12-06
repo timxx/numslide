@@ -231,6 +231,11 @@ html[data-pinyin='off'] rt {
   display: none;
 }
 
+/* 拼音关掉后不再需要为声调预留行高。 */
+html[data-pinyin='off'] .rt {
+  line-height: inherit;
+}
+
 /* ---- 朗读按钮 ---- */
 
 .speak-btn {

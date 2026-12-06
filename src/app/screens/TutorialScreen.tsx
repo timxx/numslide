@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { isGoalReached, moveByDirection, moveTile } from '../../core/board';
+import { isGoalReached, moveByDirection, moveTile, sizeOf } from '../../core/board';
 import { nextMove } from '../../core/path';
 import type { Board, Direction } from '../../core/types';
 import { TUTORIAL_LESSONS } from '../../core/tutorial';
@@ -17,6 +17,14 @@ interface TutorialScreenProps {
 
 const DEMO_DELAY = 620;
 
+function openingMessage(kind: 'intro' | 'show' | 'goal', guided: boolean): string {
+  if (kind === 'show') return '要点都在上面，看懂后点「我明白了」继续。';
+  if (kind === 'intro') return '先点「我来试试」，再点空格旁边的数字。';
+  return guided
+    ? '点「演示给我看」先看一遍，或者点「跟我做」一步一步来。'
+    : '点「演示给我看」先看一遍，或者直接「我来试试」。';
+}
+
 export function TutorialScreen({ onBack, onFinish }: TutorialScreenProps) {
   const [lessonIndex, setLessonIndex] = useState(0);
   const lesson = TUTORIAL_LESSONS[lessonIndex];
@@ -24,9 +32,12 @@ export function TutorialScreen({ onBack, onFinish }: TutorialScreenProps) {
   const [phase, setPhase] = useState<Phase>('idle');
   const [demoStep, setDemoStep] = useState(0);
   const [steps, setSteps] = useState(0);
+  const [guideIndex, setGuideIndex] = useState<number | null>(null);
   const [hint, setHint] = useState<number | null>(null);
   const [speed, setSpeed] = useState(1);
-  const [message, setMessage] = useState(lesson.tips[0]);
+  const [message, setMessage] = useState(() =>
+    openingMessage(lesson.kind, Boolean(lesson.guide?.length)),
+  );
   const [completed, setCompleted] = useState<ReadonlySet<string>>(() => new Set());
 
   const narration = `${lesson.title}。${lesson.subtitle}。${lesson.tips.join('')}`;
@@ -36,8 +47,9 @@ export function TutorialScreen({ onBack, onFinish }: TutorialScreenProps) {
     setPhase('idle');
     setDemoStep(0);
     setSteps(0);
+    setGuideIndex(null);
     setHint(null);
-    setMessage(lesson.tips[0]);
+    setMessage(openingMessage(lesson.kind, Boolean(lesson.guide?.length)));
   }, [lesson]);
 
   const markCompleted = useCallback(() => {
@@ -54,7 +66,11 @@ export function TutorialScreen({ onBack, onFinish }: TutorialScreenProps) {
     if (demoStep >= lesson.demoMoves.length) {
       setPhase('idle');
       setHint(null);
-      setMessage('演示结束。点「我来试试」，自己走一遍吧。');
+      setMessage(
+        lesson.guide
+          ? '演示结束。点「跟我做」，一步一步来。'
+          : '演示结束。点「我来试试」，自己走一遍吧。',
+      );
       return;
     }
 
@@ -72,8 +88,53 @@ export function TutorialScreen({ onBack, onFinish }: TutorialScreenProps) {
   const applyMove = useCallback(
     (index: number) => {
       if (phase !== 'try') return;
+
+      if (guideIndex !== null) {
+        const guideStep = lesson.guide?.[guideIndex];
+        if (guideStep) {
+          if (index !== guideStep.move) {
+            setMessage(`这一步先点高亮的 ${board[guideStep.move]}。`);
+            return;
+          }
+
+          const next = moveTile(board, index);
+          if (next === null) return;
+
+          const nextSteps = steps + 1;
+          setBoard(next);
+          setSteps(nextSteps);
+          setHint(null);
+
+          const nextGuideIndex = guideIndex + 1;
+          if (lesson.guide && nextGuideIndex < lesson.guide.length) {
+            const nextStep = lesson.guide[nextGuideIndex];
+            setGuideIndex(nextGuideIndex);
+            setHint(nextStep.move);
+            setMessage(`第 ${nextGuideIndex + 1} 步：${nextStep.text}`);
+            return;
+          }
+
+          setGuideIndex(null);
+          if (isGoalReached(next, lesson.goal)) {
+            setPhase('done');
+            setMessage('完成啦！真棒 🎉');
+            markCompleted();
+          } else {
+            setMessage('带练结束，接下来自己完成吧。');
+          }
+          return;
+        }
+      }
+
       const next = moveTile(board, index);
-      if (next === null) return;
+      if (next === null) {
+        setMessage(
+          lesson.kind === 'intro'
+            ? '只能点挨着空格的数字。'
+            : '这个数字现在动不了，它不挨着空格。',
+        );
+        return;
+      }
 
       const nextSteps = steps + 1;
       setBoard(next);
@@ -91,7 +152,7 @@ export function TutorialScreen({ onBack, onFinish }: TutorialScreenProps) {
         markCompleted();
       }
     },
-    [board, lesson, markCompleted, phase, steps],
+    [board, guideIndex, lesson, markCompleted, phase, steps],
   );
 
   const applyDirection = (direction: Direction) => {
@@ -108,23 +169,56 @@ export function TutorialScreen({ onBack, onFinish }: TutorialScreenProps) {
     setBoard(lesson.board);
     setSteps(0);
     setDemoStep(0);
+    setGuideIndex(null);
     setHint(null);
     setPhase('demo');
     sayMessage('看好数字和空格，演示开始…');
   };
 
-  const startTry = () => {
+  const startFree = () => {
     setBoard(lesson.board);
     setSteps(0);
+    setGuideIndex(null);
     setHint(null);
     setPhase('try');
     sayMessage('轮到你了，慢慢想，不着急。');
   };
 
+  const startGuided = () => {
+    const firstStep = lesson.guide?.[0];
+    if (!firstStep) {
+      startFree();
+      return;
+    }
+
+    setBoard(lesson.board);
+    setSteps(0);
+    setGuideIndex(0);
+    setHint(firstStep.move);
+    setPhase('try');
+    sayMessage(`第 1 步：${firstStep.text}`);
+  };
+
+  const startTry = () => {
+    if (lesson.guide?.length) startGuided();
+    else startFree();
+  };
+
+  const restart = () => {
+    if (phase === 'demo') startTry();
+    else if (guideIndex !== null) startGuided();
+    else startFree();
+  };
+
   const requestHint = () => {
-    if (phase !== 'try') return;
+    if (phase !== 'try' || guideIndex !== null) return;
     if (lesson.kind === 'intro') {
       sayMessage('点任意一个挨着空格的数字都可以。');
+      return;
+    }
+    // 4×4 全盘 BFS 会算不完，教程里只给方法和演示，不给最优步提示。
+    if (sizeOf(lesson.board) !== 3) {
+      sayMessage('4×4 按上面的方法自己试，提示只在 3×3 有。');
       return;
     }
     setMessage('让我想想…');
@@ -142,6 +236,7 @@ export function TutorialScreen({ onBack, onFinish }: TutorialScreenProps) {
   const acknowledge = () => {
     markCompleted();
     setPhase('done');
+    setGuideIndex(null);
     sayMessage('记住这个样子，我们就照着它来练习。');
   };
 
@@ -159,6 +254,8 @@ export function TutorialScreen({ onBack, onFinish }: TutorialScreenProps) {
 
   const isLast = lessonIndex === TUTORIAL_LESSONS.length - 1;
   const demoing = phase === 'demo';
+  const guiding = phase === 'try' && guideIndex !== null;
+  const guideLength = lesson.guide?.length ?? 0;
 
   return (
     <div className={`app tutorial${phase === 'done' ? ' is-done' : ''}`}>
@@ -181,6 +278,8 @@ export function TutorialScreen({ onBack, onFinish }: TutorialScreenProps) {
         {TUTORIAL_LESSONS.map((item, index) => (
           <span
             key={item.id}
+            title={item.title}
+            aria-current={index === lessonIndex ? 'step' : undefined}
             className={[
               index === lessonIndex ? 'current' : '',
               completed.has(item.id) ? 'done' : '',
@@ -193,9 +292,17 @@ export function TutorialScreen({ onBack, onFinish }: TutorialScreenProps) {
 
       <section className="card lesson-card">
         <div className="lesson-copy">
-          <span className="lesson-index">
-            <RubyText text={`第 ${lessonIndex + 1} 课`} />
-          </span>
+          <div className="lesson-badges">
+            <span className="lesson-index">
+              <RubyText text={`第 ${lessonIndex + 1} 课`} />
+            </span>
+            <span className="lesson-part">
+              <RubyText text={lesson.part} />
+            </span>
+            <span className="lesson-technique">
+              <RubyText text={`技巧 · ${lesson.technique}`} />
+            </span>
+          </div>
           <h1>
             <RubyText text={lesson.title} />
           </h1>
@@ -214,7 +321,7 @@ export function TutorialScreen({ onBack, onFinish }: TutorialScreenProps) {
         <div className="lesson-stage">
           <GameBoard
             board={board}
-            size={3}
+            size={sizeOf(lesson.board)}
             disabled={phase !== 'try'}
             hint={hint}
             onTileClick={applyMove}
@@ -226,6 +333,7 @@ export function TutorialScreen({ onBack, onFinish }: TutorialScreenProps) {
             <p>
               <RubyText text={message} />
             </p>
+            {phase !== 'done' && <SpeakButton text={message} label="听一步" className="speak-inline" />}
           </div>
 
           {phase === 'done' ? (
@@ -234,60 +342,83 @@ export function TutorialScreen({ onBack, onFinish }: TutorialScreenProps) {
                 <RubyText text={isLast ? '去闯关' : '下一课'} />
               </button>
               {lesson.kind === 'goal' && (
-                <button className="btn btn-ghost" type="button" onClick={startTry}>
-                  <RubyText text="再试一次" />
+                <button className="btn btn-ghost" type="button" onClick={startFree}>
+                  <RubyText text={lesson.guide ? '自己再试' : '再试一次'} />
                 </button>
               )}
             </div>
-          ) : (
+          ) : phase !== 'try' ? (
             <div className="lesson-actions">
-              {lesson.kind === 'goal' && (
-                <button
-                  className="btn btn-primary"
-                  type="button"
-                  onClick={startDemo}
-                  disabled={demoing}
-                >
-                  <RubyText text={demoing ? '演示中…' : '演示给我看'} />
-                </button>
-              )}
               {lesson.kind === 'show' ? (
                 <button className="btn btn-primary" type="button" onClick={acknowledge}>
                   <RubyText text="我明白了" />
                 </button>
               ) : (
-                phase !== 'try' && (
-                  <button
-                    className={`btn ${lesson.kind === 'goal' ? 'btn-ghost' : 'btn-primary'}`}
-                    type="button"
-                    onClick={startTry}
-                  >
-                    <RubyText text="我来试试" />
-                  </button>
-                )
+                <>
+                  {lesson.kind === 'goal' && (
+                    <button
+                      className={`btn ${lesson.guide ? 'btn-ghost' : 'btn-primary'}`}
+                      type="button"
+                      onClick={startDemo}
+                      disabled={demoing}
+                    >
+                      <RubyText text={demoing ? '演示中…' : '演示给我看'} />
+                    </button>
+                  )}
+                  {!demoing && (
+                    <button
+                      className={`btn ${
+                        lesson.kind === 'goal' && !lesson.guide ? 'btn-ghost' : 'btn-primary'
+                      }`}
+                      type="button"
+                      onClick={startTry}
+                    >
+                      <RubyText text={lesson.guide ? '跟我做' : '我来试试'} />
+                    </button>
+                  )}
+                </>
               )}
             </div>
-          )}
+          ) : null}
 
           <div className="lesson-tools">
-            {phase === 'try' && lesson.kind !== 'intro' && (
-              <button type="button" onClick={requestHint}>
-                <RubyText text="看一步提示" />
+            {phase === 'idle' && lesson.guide && (
+              <button type="button" onClick={startFree}>
+                <RubyText text="自己试" />
               </button>
             )}
+            {phase === 'try' &&
+              guideIndex === null &&
+              lesson.kind !== 'intro' &&
+              sizeOf(lesson.board) === 3 && (
+                <button type="button" onClick={requestHint}>
+                  <RubyText text="看一步提示" />
+                </button>
+              )}
             {demoing && (
               <button type="button" onClick={() => setSpeed((value) => (value === 1 ? 2 : 1))}>
                 <RubyText text={speed === 1 ? '1× 慢放' : '2× 快放'} />
               </button>
             )}
+            {guiding && (
+              <button type="button" onClick={startFree}>
+                <RubyText text="自己试" />
+              </button>
+            )}
             {(demoing || phase === 'try') && (
-              <button type="button" onClick={startTry}>
+              <button type="button" onClick={restart}>
                 <RubyText text="重新开始" />
               </button>
             )}
             <span className="lesson-steps">
               <RubyText
-                text={demoing ? `演示 ${demoStep}/${lesson.demoMoves.length}` : `已走 ${steps} 步`}
+                text={
+                  demoing
+                    ? `演示 ${demoStep}/${lesson.demoMoves.length}`
+                    : guiding && guideIndex !== null
+                      ? `第 ${guideIndex + 1}/${guideLength} 步`
+                      : `已走 ${steps} 步`
+                }
               />
             </span>
           </div>

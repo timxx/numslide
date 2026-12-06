@@ -2,6 +2,7 @@
 export const TUTORIAL_DEMO_MOVES: Record<string, number[]> = {
   "rules": [],
   "goal": [],
+  "round": [],
   "one": [
     1,
     0,
@@ -9,19 +10,22 @@ export const TUTORIAL_DEMO_MOVES: Record<string, number[]> = {
   ],
   "two": [
     4,
-    3,
-    6,
-    7,
-    8,
     5,
     2,
     1,
     4
   ],
   "row": [
-    1,
+    5,
     2,
-    5
+    1,
+    4
+  ],
+  "finish3": [
+    5,
+    4,
+    7,
+    8
   ],
   "full": [
     7,
@@ -44,5 +48,17 @@ export const TUTORIAL_DEMO_MOVES: Record<string, number[]> = {
     4,
     5,
     8
+  ],
+  "parity": [],
+  "ring4": [],
+  "pair4": [
+    2,
+    6
+  ],
+  "last3": [
+    11,
+    10,
+    14,
+    15
   ]
 };

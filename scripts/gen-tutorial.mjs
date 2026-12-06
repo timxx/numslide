@@ -10,6 +10,7 @@ const server = await createServer({
 try {
   const { TUTORIAL_SPECS } = await server.ssrLoadModule('/src/core/tutorial-specs.ts');
   const { findPath } = await server.ssrLoadModule('/src/core/path.ts');
+  const { isGoalReached, moveTile } = await server.ssrLoadModule('/src/core/board.ts');
 
   const moves = {};
   for (const spec of TUTORIAL_SPECS) {
@@ -17,11 +18,34 @@ try {
       moves[spec.id] = [];
       continue;
     }
+
     const startedAt = Date.now();
+
+    // 有分步带练的课，演示就走带练的顺序：小朋友看到的和听到的是同一套办法。
+    if (spec.guide?.length) {
+      let board = spec.board;
+      const path = spec.guide.map((step) => step.move);
+      for (const [index, tile] of path.entries()) {
+        const next = moveTile(board, tile);
+        if (next === null) {
+          throw new Error(
+            `Lesson "${spec.id}" guide step ${index + 1} clicks cell ${tile}, which is not next to the blank`,
+          );
+        }
+        board = next;
+      }
+      if (!isGoalReached(board, spec.goal)) {
+        throw new Error(`Lesson "${spec.id}" guide does not reach its goal`);
+      }
+      moves[spec.id] = path;
+      console.log(`${spec.id}: ${path.length} guided moves (${Date.now() - startedAt}ms)`);
+      continue;
+    }
+
     const path = findPath(spec.board, spec.goal);
     if (path === null) throw new Error(`No demo path for lesson "${spec.id}"`);
     moves[spec.id] = path;
-    console.log(`${spec.id}: ${path.length} moves (${Date.now() - startedAt}ms)`);
+    console.log(`${spec.id}: ${path.length} solved moves (${Date.now() - startedAt}ms)`);
   }
 
   const body = JSON.stringify(moves, null, 2);

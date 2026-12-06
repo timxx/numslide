@@ -18,7 +18,7 @@ interface HomeScreenProps {
 const PREVIEW = [1, 2, 3, 4, 5, 6, 7, 8, 0];
 
 const HOME_INTRO =
-  '数字华容道。把数字排整齐，你能用多少步？先看 6 关小教程，再挑战 5 道题，一步一步变高手。';
+  '数字华容道。把数字排整齐，你能用多少步？先看 12 关小教程，再挑战 5 道题，一步一步变高手。';
 
 export function HomeScreen({
   settings,
@@ -76,7 +76,7 @@ export function HomeScreen({
             <RubyText text="你能用多少步？" />
           </h2>
           <p>
-            <RubyText text="先看 6 关小教程，再挑战 5 道题，一步一步变高手。" />
+            <RubyText text="先看 12 关小教程，再挑战 5 道题，一步一步变高手。" />
           </p>
           <div className="hero-actions">
             <button className="btn btn-primary" type="button" onClick={() => onStart('challenge')}>
@@ -154,7 +154,7 @@ export function HomeScreen({
             <RubyText text="新手上路" />
           </b>
           <small>
-            <RubyText text="6 关学会" />
+            <RubyText text="12 关学会" />
           </small>
         </button>
         <button className="menu" type="button" onClick={() => onOpen('records')}>
